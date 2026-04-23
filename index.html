@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slam Dunk Matriks - Matematika Kelas XI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #1a202c;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .font-bungee { font-family: 'Bungee', cursive; }
+
+        .court {
+            background: linear-gradient(to bottom, #2c5282 0%, #1a365d 100%);
+            height: 100vh;
+            position: relative;
+        }
+
+        .hoop {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 10px;
+            background: #e53e3e;
+            border-radius: 5px;
+        }
+
+        .backboard {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 4px solid #fff;
+            border-radius: 4px;
+        }
+
+        .ball {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #f6ad55, #c05621);
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.4);
+            z-index: 10;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .ball-shoot {
+            bottom: 75% !important;
+            width: 30px !important;
+            height: 30px !important;
+            opacity: 0.8;
+        }
+
+        .matrix-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .matrix-bracket {
+            border-left: 3px solid #2d3748;
+            border-right: 3px solid #2d3748;
+            position: relative;
+            padding: 10px;
+        }
+
+        .matrix-bracket::before, .matrix-bracket::after {
+            content: '';
+            position: absolute;
+            height: 3px;
+            width: 10px;
+            background: #2d3748;
+        }
+        .matrix-bracket::before { top: 0; left: 0; }
+        .matrix-bracket.right::before { top: 0; right: 0; left: auto; }
+        
+        .score-badge {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) translateX(-50%); }
+            50% { transform: translateY(-20px) translateX(-50%); }
+        }
+
+        .animate-bounce-ball {
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        /* Sound Button Style */
+        .sound-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sound-btn:hover { background: rgba(255, 255, 255, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="court flex flex-col items-center justify-between p-4">
+        <!-- Header Info -->
+        <div class="w-full flex justify-between items-start z-20">
+            <div class="flex flex-col gap-2">
+                <div class="score-badge text-xl">
+                    Skor: <span id="score">0</span>
+                </div>
+                <!-- Audio Control Button -->
+                <button id="sound-toggle" class="sound-btn w-fit" onclick="toggleMusic()">
+                    <svg id="sound-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="font-bungee text-white text-2xl tracking-wider text-shadow">MATRIKS SLAM DUNK</h1>
+                <p class="text-blue-200 text-sm">Kelas XI SMA</p>
+            </div>
+            <div class="score-badge text-xl">
+                Level: <span id="level">1</span>
+            </div>
+        </div>
+
+        <!-- Area Basket -->
+        <div class="relative w-full h-1/2 flex items-center justify-center">
+            <div class="backboard"></div>
+            <div class="hoop"></div>
+            <div id="ball" class="ball animate-bounce-ball"></div>
+        </div>
+
+        <!-- Panel Soal -->
+        <div id="question-panel" class="matrix-card w-full max-w-md p-6 mb-8 z-30 transition-transform duration-300">
+            <div class="text-center mb-4">
+                <span id="topic-tag" class="bg-orange-100 text-orange-800 text-xs font-bold px-2.5 py-0.5 rounded uppercase">Penjumlahan</span>
+                <p id="instruction" class="text-gray-700 font-bold mt-2">Tentukan hasil dari:</p>
+            </div>
+
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <!-- Matriks A -->
+                <div class="matrix-bracket flex flex-col items-center justify-center min-w-[80px]">
+                    <div class="grid grid-cols-2 gap-2 text-lg font-bold" id="matrix-a">
+                        <span>2</span><span>3</span>
+                        <span>1</span><span>4</span>
+                    </div>
+                </div>
+                
+                <span id="operator" class="text-2xl font-bold text-gray-800">+</span>
+
+                <!-- Matriks B / Skalar -->
+                <div id="second-operand-container" class="matrix-bracket flex flex-col items-center justify-center min-w-[80px]">
+                    <div class="grid grid-cols-2 gap-2 text-lg font-bold" id="matrix-b">
+                        <span>0</span><span>1</span>
+                        <span>2</span><span>2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Jawaban -->
+            <div id="answer-grid-container" class="mb-6">
+                <p class="text-xs text-center text-gray-500 mb-2 italic">Isi elemen matriks hasil:</p>
+                <div class="grid grid-cols-2 gap-3 max-w-[150px] mx-auto">
+                    <input type="number" id="ans-0" class="w-full p-2 border-2 border-gray-300 rounded text-center font-bold focus:border-orange-500 focus:outline-none" placeholder="?">
+                    <input type="number" id="ans-1" class="w-full p-2 border-2 border-gray-300 rounded text-center font-bold focus:border-orange-500 focus:outline-none" placeholder="?">
+                    <input type="number" id="ans-2" class="w-full p-2 border-2 border-gray-300 rounded text-center font-bold focus:border-orange-500 focus:outline-none" placeholder="?">
+                    <input type="number" id="ans-3" class="w-full p-2 border-2 border-gray-300 rounded text-center font-bold focus:border-orange-500 focus:outline-none" placeholder="?">
+                </div>
+            </div>
+
+            <!-- Single Input (untuk Determinan) -->
+            <div id="single-answer-container" class="hidden mb-6">
+                <p class="text-xs text-center text-gray-500 mb-2 italic">Hasil determinan:</p>
+                <div class="max-w-[100px] mx-auto">
+                    <input type="number" id="ans-single" class="w-full p-2 border-2 border-gray-300 rounded text-center font-bold focus:border-orange-500 focus:outline-none" placeholder="?">
+                </div>
+            </div>
+
+            <button onclick="checkAnswer()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bungee py-3 rounded-xl transition-colors shadow-lg transform active:scale-95">
+                SHOOT! (TEMBAK)
+            </button>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback" class="fixed inset-0 flex items-center justify-center z-50 pointer-events-none opacity-0 transition-opacity">
+            <div class="bg-white px-8 py-4 rounded-2xl shadow-2xl border-4 border-green-500">
+                <h2 id="feedback-text" class="text-3xl font-bungee text-green-600">MASUK!</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source src="https://github.com/andrisutoni13/game/raw/refs/heads/main/Full_Court_Press.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let score = 0;
+        let level = 1;
+        let currentQuestion = {};
+        let questionType = 'sum';
+        let musicPlaying = false;
+
+        const matrixAEl = document.getElementById('matrix-a');
+        const matrixBEl = document.getElementById('matrix-b');
+        const operatorEl = document.getElementById('operator');
+        const topicTag = document.getElementById('topic-tag');
+        const ball = document.getElementById('ball');
+        const feedback = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        
+        const answerGrid = document.getElementById('answer-grid-container');
+        const singleAnswer = document.getElementById('single-answer-container');
+        const secondOperandContainer = document.getElementById('second-operand-container');
+        
+        const bgMusic = document.getElementById('bg-music');
+        const soundIcon = document.getElementById('sound-icon');
+
+        function toggleMusic() {
+            if (musicPlaying) {
+                bgMusic.pause();
+                soundIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+            } else {
+                bgMusic.play().catch(e => console.log("Harap klik di mana saja untuk memulai audio"));
+                soundIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+            }
+            musicPlaying = !musicPlaying;
+        }
+
+        // Start music on first interaction (required by many browsers)
+        document.body.addEventListener('click', function() {
+            if(!musicPlaying) {
+                // Jangan paksa main, biarkan user klik tombol speaker jika ingin sunyi
+                // Tapi kita bisa inisialisasi di sini jika mau
+            }
+        }, { once: true });
+
+        function generateQuestion() {
+            answerGrid.classList.remove('hidden');
+            singleAnswer.classList.add('hidden');
+            secondOperandContainer.classList.remove('hidden');
+            document.querySelectorAll('input').forEach(i => i.value = '');
+
+            const types = ['sum', 'sub'];
+            if (level >= 2) types.push('scale');
+            if (level >= 3) types.push('det');
+            
+            questionType = types[Math.floor(Math.random() * types.length)];
+
+            const a = [
+                Math.floor(Math.random() * 6), Math.floor(Math.random() * 6),
+                Math.floor(Math.random() * 6), Math.floor(Math.random() * 6)
+            ];
+            const b = [
+                Math.floor(Math.random() * 6), Math.floor(Math.random() * 6),
+                Math.floor(Math.random() * 6), Math.floor(Math.random() * 6)
+            ];
+
+            let result = [];
+            
+            switch(questionType) {
+                case 'sum':
+                    topicTag.innerText = "Penjumlahan";
+                    topicTag.className = "bg-green-100 text-green-800 text-xs font-bold px-2.5 py-0.5 rounded uppercase";
+                    operatorEl.innerText = "+";
+                    result = a.map((val, i) => val + b[i]);
+                    break;
+                case 'sub':
+                    topicTag.innerText = "Pengurangan";
+                    topicTag.className = "bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded uppercase";
+                    operatorEl.innerText = "-";
+                    result = a.map((val, i) => val - b[i]);
+                    break;
+                case 'scale':
+                    const k = Math.floor(Math.random() * 4) + 2;
+                    topicTag.innerText = "Perkalian Skalar";
+                    topicTag.className = "bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-0.5 rounded uppercase";
+                    secondOperandContainer.classList.add('hidden');
+                    operatorEl.innerText = `dengan k = ${k}`;
+                    result = a.map(val => val * k);
+                    break;
+                case 'det':
+                    topicTag.innerText = "Determinan";
+                    topicTag.className = "bg-red-100 text-red-800 text-xs font-bold px-2.5 py-0.5 rounded uppercase";
+                    operatorEl.innerText = "";
+                    secondOperandContainer.classList.add('hidden');
+                    answerGrid.classList.add('hidden');
+                    singleAnswer.classList.remove('hidden');
+                    result = [ (a[0] * a[3]) - (a[1] * a[2]) ];
+                    break;
+            }
+
+            currentQuestion = { a, b, result };
+            renderMatrices(a, b);
+        }
+
+        function renderMatrices(a, b) {
+            matrixAEl.innerHTML = a.map(v => `<span>${v}</span>`).join('');
+            matrixBEl.innerHTML = b.map(v => `<span>${v}</span>`).join('');
+        }
+
+        function checkAnswer() {
+            let userAnswers = [];
+            if (questionType === 'det') {
+                userAnswers = [parseInt(document.getElementById('ans-single').value)];
+            } else {
+                userAnswers = [
+                    parseInt(document.getElementById('ans-0').value),
+                    parseInt(document.getElementById('ans-1').value),
+                    parseInt(document.getElementById('ans-2').value),
+                    parseInt(document.getElementById('ans-3').value)
+                ];
+            }
+
+            const isCorrect = currentQuestion.result.every((val, i) => val === userAnswers[i]);
+
+            if (isCorrect) {
+                shootBall(true);
+            } else {
+                shootBall(false);
+            }
+        }
+
+        function shootBall(success) {
+            ball.classList.remove('animate-bounce-ball');
+            
+            if (success) {
+                ball.classList.add('ball-shoot');
+                setTimeout(() => {
+                    showFeedback(true);
+                    score += 10;
+                    if (score % 30 === 0) level++;
+                    updateHUD();
+                    resetBall();
+                    generateQuestion();
+                }, 600);
+            } else {
+                ball.style.transform = "translateX(-150%) translateY(-100px)";
+                setTimeout(() => {
+                    showFeedback(false);
+                    resetBall();
+                }, 600);
+            }
+        }
+
+        function resetBall() {
+            setTimeout(() => {
+                ball.classList.remove('ball-shoot');
+                ball.style.transform = "translateX(-50%)";
+                ball.classList.add('animate-bounce-ball');
+            }, 500);
+        }
+
+        function showFeedback(success) {
+            feedback.style.opacity = '1';
+            if (success) {
+                feedbackText.innerText = "MASUK! +10";
+                feedbackText.parentElement.style.borderColor = "#10b981";
+                feedbackText.style.color = "#10b981";
+            } else {
+                feedbackText.innerText = "MELESET! COBA LAGI";
+                feedbackText.parentElement.style.borderColor = "#ef4444";
+                feedbackText.style.color = "#ef4444";
+            }
+            
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+            }, 1500);
+        }
+
+        function updateHUD() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('level').innerText = level;
+        }
+
+        window.onload = generateQuestion;
+    </script>
+</body>
+</html>
